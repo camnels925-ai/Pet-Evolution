@@ -15,13 +15,13 @@ import { CARDS } from '../data/cards';
 
 export const MAX_AP = 4;
 
-export function makePlayerCombatant(pet: Pet, armorBonus = 0): Combatant {
-  const s = pet.baseStats;
+export function makePlayerCombatant(pet: Pet, stats?: Stats): Combatant {
+  const s = stats ?? pet.baseStats;
   return {
     id: pet.id,
     name: pet.name,
     emoji: pet.emoji,
-    stats: { ...s, defense: s.defense + armorBonus },
+    stats: { ...s },
     hp: s.hp,
     maxHp: s.hp,
     block: 0,

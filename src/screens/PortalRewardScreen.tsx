@@ -15,7 +15,23 @@ export default function PortalRewardScreen() {
   const [picked, setPicked] = useState<string | null>(null);
 
   function confirm() {
-    setPlayer((p) => ({ ...p, highestLevel: p.highestLevel + 1, gold: p.gold + 50 }));
+    const upgrade = UPGRADES.find((u) => u.id === picked);
+    if (!upgrade) return;
+    setPlayer((p) => {
+      const prev = p.petBonuses[selectedPet.id] ?? {};
+      return {
+        ...p,
+        highestLevel: p.highestLevel + 1,
+        gold: p.gold + 50,
+        petBonuses: {
+          ...p.petBonuses,
+          [selectedPet.id]: {
+            ...prev,
+            [upgrade.stat]: (prev[upgrade.stat] ?? 0) + upgrade.amount,
+          },
+        },
+      };
+    });
     go('menu');
   }
 

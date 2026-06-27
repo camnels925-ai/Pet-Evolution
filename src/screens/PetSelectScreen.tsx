@@ -3,10 +3,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Bar, Btn } from '../components/ui';
 import { CARDS } from '../data/cards';
 import { useGame } from '../state/GameContext';
+import { effectiveStats } from '../types';
 import { C, RARITY_COLOR } from '../theme';
 
 export default function PetSelectScreen() {
-  const { pets, selectedPet, selectPet, go } = useGame();
+  const { pets, selectedPet, selectPet, go, player } = useGame();
+  const stats = effectiveStats(selectedPet.baseStats, player.petBonuses[selectedPet.id]);
 
   return (
     <View style={styles.root}>
@@ -51,9 +53,9 @@ export default function PetSelectScreen() {
             <View key={k} style={styles.statRow}>
               <Text style={styles.statLabel}>{k.toUpperCase()}</Text>
               <View style={{ flex: 1 }}>
-                <Bar value={selectedPet.baseStats[k]} max={120} color={C.G} />
+                <Bar value={stats[k]} max={120} color={C.G} />
               </View>
-              <Text style={styles.statVal}>{selectedPet.baseStats[k]}</Text>
+              <Text style={styles.statVal}>{stats[k]}</Text>
             </View>
           ))}
 

@@ -90,4 +90,18 @@ export interface PlayerState {
   ingredients: Record<string, number>;
   completedTutorial: boolean;
   highestLevel: number;
+  /** Permanent stat upgrades earned at portals, keyed by pet id. */
+  petBonuses: Record<string, Partial<Stats>>;
+  /** Pet ids unlocked beyond the default starters. */
+  unlockedPets: string[];
+}
+
+/** Combine a pet's base stats with any earned portal bonuses. */
+export function effectiveStats(base: Stats, bonus?: Partial<Stats>): Stats {
+  return {
+    hp: base.hp + (bonus?.hp ?? 0),
+    attack: base.attack + (bonus?.attack ?? 0),
+    defense: base.defense + (bonus?.defense ?? 0),
+    speed: base.speed + (bonus?.speed ?? 0),
+  };
 }

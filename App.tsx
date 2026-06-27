@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
-import { SafeAreaView, StyleSheet } from 'react-native';
+import { ActivityIndicator, SafeAreaView, StyleSheet, View } from 'react-native';
 import { GameProvider, useGame } from './src/state/GameContext';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import MainMenuScreen from './src/screens/MainMenuScreen';
@@ -11,7 +11,14 @@ import CraftingScreen from './src/screens/CraftingScreen';
 import PortalRewardScreen from './src/screens/PortalRewardScreen';
 
 function Router() {
-  const { screen } = useGame();
+  const { screen, ready } = useGame();
+  if (!ready) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color="#a7f3d0" size="large" />
+      </View>
+    );
+  }
   switch (screen) {
     case 'onboarding':
       return <OnboardingScreen />;
@@ -45,4 +52,5 @@ export default function App() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#052e16' },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#052e16' },
 });

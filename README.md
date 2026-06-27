@@ -68,15 +68,18 @@ landscape orientation.
 
 ## Roadmap to a full game
 
-- [ ] Replace emoji with the 50 realistic 3D pet models (see "Existing engine" note below)
-- [ ] Real isometric 3D rendering (currently a CSS-transform iso grid placeholder)
+- [x] Save/load with AsyncStorage (progress + upgrades persist between sessions)
+- [x] Persistent pet upgrades from portal rewards
+- [ ] Real isometric 3D rendering via a free web engine (Three.js / Babylon.js, both MIT)
+- [ ] Replace emoji with the 50 realistic 3D pet models
 - [ ] Full card library + balancing pass
 - [ ] 100-level tier generator wired to `engine/` difficulty curves
-- [ ] Save/load (AsyncStorage now → cloud sync later)
+- [ ] World/level-select map with biome tiers
 - [ ] Audio, VFX, and polish
 
-### Note on the existing 3D engine
-This prototype is intentionally renderer-light so it runs anywhere. If the realistic
-3D look comes from a separate engine/template, that integration is tracked as a
-follow-up — the combat/maze/data layers here are designed to plug into it without
-rewrites. See the chat thread for the integration discussion.
+### Rendering plan
+This prototype is intentionally renderer-light so it runs in Expo Go today. When we
+add realistic 3D, the plan is a **free, MIT-licensed web 3D engine** (Three.js via
+`react-three-fiber`/`expo-gl`, or Babylon.js) — no paid engine license needed. The
+combat/maze/data layers in `src/engine` and `src/types.ts` are renderer-agnostic, so
+that swap touches only the view layer.

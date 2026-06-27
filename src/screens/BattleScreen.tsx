@@ -13,7 +13,7 @@ import {
   tickStatuses,
 } from '../engine/combat';
 import { useGame } from '../state/GameContext';
-import { Combatant } from '../types';
+import { Combatant, effectiveStats } from '../types';
 import { C, RARITY_COLOR } from '../theme';
 
 const ROLE_LABEL: Record<string, string> = {
@@ -23,9 +23,11 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 export default function BattleScreen() {
-  const { selectedPet, go } = useGame();
+  const { selectedPet, go, player: playerState } = useGame();
   const [waveIdx, setWaveIdx] = useState(0);
-  const [player, setPlayer] = useState<Combatant>(() => makePlayerCombatant(selectedPet));
+  const [player, setPlayer] = useState<Combatant>(() =>
+    makePlayerCombatant(selectedPet, effectiveStats(selectedPet.baseStats, playerState.petBonuses[selectedPet.id]))
+  );
   const [enemy, setEnemy] = useState<Combatant>(() =>
     makeEnemyCombatant(ENEMIES[FOREST_LEVEL_WAVE[0]])
   );
