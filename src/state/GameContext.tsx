@@ -6,6 +6,7 @@ import { Pet, PlayerState } from '../types';
 export type Screen =
   | 'onboarding'
   | 'menu'
+  | 'levelMap'
   | 'petSelect'
   | 'battle'
   | 'explore'
@@ -16,6 +17,9 @@ interface GameContextValue {
   screen: Screen;
   go: (s: Screen) => void;
   ready: boolean;
+  /** Level the player is about to play / currently playing. */
+  currentLevel: number;
+  setCurrentLevel: (n: number) => void;
   pets: Pet[];
   player: PlayerState;
   selectedPet: Pet;
@@ -41,6 +45,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [screen, setScreen] = useState<Screen>('onboarding');
   const [player, setPlayerState] = useState<PlayerState>(INITIAL_PLAYER);
   const [ready, setReady] = useState(false);
+  const [currentLevel, setCurrentLevel] = useState(1);
 
   // Load save on first mount.
   useEffect(() => {
@@ -72,6 +77,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       screen,
       go: setScreen,
       ready,
+      currentLevel,
+      setCurrentLevel,
       pets: PETS,
       player,
       selectedPet,
@@ -83,7 +90,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         setScreen('onboarding');
       },
     };
-  }, [screen, player, ready]);
+  }, [screen, player, ready, currentLevel]);
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

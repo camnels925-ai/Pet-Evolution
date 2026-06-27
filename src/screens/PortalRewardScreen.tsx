@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Btn } from '../components/ui';
+import { tierForLevel } from '../engine/levels';
 import { useGame } from '../state/GameContext';
 import { C } from '../theme';
 
@@ -11,7 +12,7 @@ const UPGRADES = [
 ];
 
 export default function PortalRewardScreen() {
-  const { go, selectedPet, setPlayer } = useGame();
+  const { go, selectedPet, setPlayer, currentLevel } = useGame();
   const [picked, setPicked] = useState<string | null>(null);
 
   function confirm() {
@@ -21,7 +22,7 @@ export default function PortalRewardScreen() {
       const prev = p.petBonuses[selectedPet.id] ?? {};
       return {
         ...p,
-        highestLevel: p.highestLevel + 1,
+        highestLevel: Math.max(p.highestLevel, currentLevel + 1),
         gold: p.gold + 50,
         petBonuses: {
           ...p.petBonuses,
@@ -32,19 +33,21 @@ export default function PortalRewardScreen() {
         },
       };
     });
-    go('menu');
+    go('levelMap');
   }
+
+  const tier = tierForLevel(currentLevel);
 
   return (
     <View style={styles.root}>
       <Text style={styles.portal}>🚪</Text>
-      <Text style={styles.title}>Mission Complete</Text>
+      <Text style={styles.title}>Level {currentLevel} Complete</Text>
 
       <View style={styles.summary}>
-        <Row label="Enemies defeated" value="3" />
-        <Row label="Boss defeated" value="🔥 Grove Guardian" />
+        <Row label="Biome" value={`${tier.emoji} ${tier.name}`} />
+        <Row label="Boss defeated" value={`🔥 ${tier.boss.name}`} />
         <Row label="Gold earned" value="+50" />
-        <Row label="Ingredients found" value="🥚 ×1" />
+        <Row label="Next level" value={`Lv ${currentLevel + 1} unlocked`} />
       </View>
 
       <Text style={styles.choose}>Choose a permanent upgrade for {selectedPet.name}:</Text>

@@ -4,6 +4,7 @@ import { ActivityIndicator, SafeAreaView, StyleSheet, View } from 'react-native'
 import { GameProvider, useGame } from './src/state/GameContext';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import MainMenuScreen from './src/screens/MainMenuScreen';
+import LevelMapScreen from './src/screens/LevelMapScreen';
 import PetSelectScreen from './src/screens/PetSelectScreen';
 import BattleScreen from './src/screens/BattleScreen';
 import ExploreScreen from './src/screens/ExploreScreen';
@@ -24,6 +25,8 @@ function Router() {
       return <OnboardingScreen />;
     case 'menu':
       return <MainMenuScreen />;
+    case 'levelMap':
+      return <LevelMapScreen />;
     case 'petSelect':
       return <PetSelectScreen />;
     case 'battle':

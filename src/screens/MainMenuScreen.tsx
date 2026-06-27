@@ -5,7 +5,7 @@ import { C } from '../theme';
 import { Screen } from '../state/GameContext';
 
 const TILES: { screen: Screen; emoji: string; label: string; sub: string; color: string }[] = [
-  { screen: 'battle', emoji: '⚔️', label: 'Adventure', sub: 'Fight through the level', color: C.G },
+  { screen: 'levelMap', emoji: '⚔️', label: 'Adventure', sub: '100 levels across 6 biomes', color: C.G },
   { screen: 'explore', emoji: '🗺️', label: 'Explore', sub: 'Maze & random encounters', color: C.TL },
   { screen: 'crafting', emoji: '🔨', label: 'Crafting', sub: 'Armor, food & AP items', color: C.AM },
   { screen: 'petSelect', emoji: '🐾', label: 'My Pets', sub: 'Collection & loadouts', color: C.PU },

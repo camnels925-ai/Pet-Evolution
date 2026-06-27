@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Bar } from '../components/ui';
 import { CARDS } from '../data/cards';
-import { ENEMIES, FOREST_LEVEL_WAVE } from '../data/enemies';
+import { generateLevel } from '../engine/levels';
 import {
   MAX_AP,
   chooseEnemyCard,
@@ -23,25 +23,23 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 export default function BattleScreen() {
-  const { selectedPet, go, player: playerState } = useGame();
+  const { selectedPet, go, player: playerState, currentLevel } = useGame();
+  const level = useMemo(() => generateLevel(currentLevel), [currentLevel]);
+  const wave = level.wave;
+
   const [waveIdx, setWaveIdx] = useState(0);
   const [player, setPlayer] = useState<Combatant>(() =>
     makePlayerCombatant(selectedPet, effectiveStats(selectedPet.baseStats, playerState.petBonuses[selectedPet.id]))
   );
-  const [enemy, setEnemy] = useState<Combatant>(() =>
-    makeEnemyCombatant(ENEMIES[FOREST_LEVEL_WAVE[0]])
-  );
+  const [enemy, setEnemy] = useState<Combatant>(() => makeEnemyCombatant(wave[0]));
   const [ap, setAp] = useState(MAX_AP);
   const [turn, setTurn] = useState<'player' | 'enemy'>('player');
-  const [log, setLog] = useState<string[]>(['A wild Forest Slime appears!']);
+  const [log, setLog] = useState<string[]>([`${level.tier.emoji} ${wave[0].name} blocks the path!`]);
   const [outcome, setOutcome] = useState<'fighting' | 'won' | 'lost'>('fighting');
-  const enemyDef = ENEMIES[FOREST_LEVEL_WAVE[waveIdx]];
+  const enemyDef = wave[waveIdx];
   const logRef = useRef<ScrollView>(null);
 
-  const hand = useMemo(
-    () => selectedPet.loadout.map((id) => CARDS[id]),
-    [selectedPet]
-  );
+  const hand = useMemo(() => selectedPet.loadout.map((id) => CARDS[id]), [selectedPet]);
 
   function pushLog(...lines: string[]) {
     setLog((l) => [...l, ...lines]);
@@ -60,27 +58,24 @@ export default function BattleScreen() {
     setEnemy(res.defender);
     setAp((a) => a - card.apCost);
     pushLog(res.log);
-
-    if (res.defender.hp <= 0) {
-      handleEnemyDefeated();
-    }
+    if (res.defender.hp <= 0) handleEnemyDefeated();
   }
 
   function handleEnemyDefeated() {
     pushLog(`${enemy.name} is defeated!`);
     const nextIdx = waveIdx + 1;
-    if (nextIdx >= FOREST_LEVEL_WAVE.length) {
+    if (nextIdx >= wave.length) {
       setOutcome('won');
       pushLog('🚪 The Portal opens!');
       return;
     }
     setTimeout(() => {
-      const nextEnemy = makeEnemyCombatant(ENEMIES[FOREST_LEVEL_WAVE[nextIdx]]);
+      const next = wave[nextIdx];
       setWaveIdx(nextIdx);
-      setEnemy(nextEnemy);
+      setEnemy(makeEnemyCombatant(next));
       setAp(MAX_AP);
       setTurn('player');
-      pushLog(`${ROLE_LABEL[nextEnemy_roleOf(nextIdx)]} — ${nextEnemy.name} blocks the path!`);
+      pushLog(`${ROLE_LABEL[next.role]} — ${next.name} appears!`);
     }, 600);
   }
 
@@ -91,7 +86,6 @@ export default function BattleScreen() {
   }
 
   function runEnemyTurn() {
-    // Status tick on the enemy at start of its turn.
     let curEnemy = enemy;
     const ticked = tickStatuses(curEnemy);
     curEnemy = ticked.combatant;
@@ -112,7 +106,6 @@ export default function BattleScreen() {
     let p = player;
     let e = curEnemy;
     const acts: string[] = [];
-    // Enemy plays cards until it runs out of useful AP.
     while (enemyAp > 0) {
       const card = chooseEnemyCard(e, enemyDef.moves, enemyAp);
       if (!card) break;
@@ -135,7 +128,7 @@ export default function BattleScreen() {
     startPlayerTurn(p, e);
   }
 
-  function startPlayerTurn(p: Combatant, e: Combatant) {
+  function startPlayerTurn(p: Combatant, _e: Combatant) {
     const ticked = tickStatuses(p);
     if (ticked.logs.length) pushLog(...ticked.logs);
     setPlayer(ticked.combatant);
@@ -150,44 +143,39 @@ export default function BattleScreen() {
 
   return (
     <View style={styles.root}>
-      {/* Top bar */}
       <View style={styles.top}>
-        <Text style={styles.exit} onPress={() => go('menu')}>✕ Retreat</Text>
-        <Text style={styles.levelTag}>Forest · Lv 1</Text>
-        <Text style={styles.wave}>{waveIdx + 1}/{FOREST_LEVEL_WAVE.length}</Text>
+        <Text style={styles.exit} onPress={() => go('levelMap')}>✕ Retreat</Text>
+        <Text style={styles.levelTag}>{level.tier.emoji} {level.tier.name} · Lv {currentLevel}</Text>
+        <Text style={styles.wave}>{waveIdx + 1}/{wave.length}</Text>
       </View>
 
-      {/* Arena */}
       <View style={styles.arena}>
         <CombatantView c={enemy} role={ROLE_LABEL[enemyDef.role]} align="right" />
         <Text style={styles.vs}>VS</Text>
         <CombatantView c={player} role="Your Pet" align="left" />
       </View>
 
-      {/* Battle log */}
       <ScrollView ref={logRef} style={styles.log} contentContainerStyle={{ padding: 10 }}>
         {log.map((l, i) => (
           <Text key={i} style={styles.logLine}>{l}</Text>
         ))}
       </ScrollView>
 
-      {/* Outcome overlay */}
       {outcome !== 'fighting' && (
         <View style={styles.overlay}>
           <Text style={styles.overlayEmoji}>{outcome === 'won' ? '🚪' : '💀'}</Text>
           <Text style={styles.overlayTitle}>{outcome === 'won' ? 'Victory!' : 'Defeated'}</Text>
           <Pressable
             style={styles.overlayBtn}
-            onPress={() => (outcome === 'won' ? go('portal') : go('menu'))}
+            onPress={() => (outcome === 'won' ? go('portal') : go('levelMap'))}
           >
             <Text style={styles.overlayBtnText}>
-              {outcome === 'won' ? 'Enter Portal →' : 'Back to Hub'}
+              {outcome === 'won' ? 'Enter Portal →' : 'Back to Map'}
             </Text>
           </Pressable>
         </View>
       )}
 
-      {/* Hand + AP */}
       <View style={styles.handBar}>
         <View style={styles.apRow}>
           <Text style={styles.apLabel}>AP</Text>
@@ -206,11 +194,7 @@ export default function BattleScreen() {
               <Pressable
                 key={i}
                 onPress={() => onPlayCard(card.id)}
-                style={[
-                  styles.card,
-                  { borderColor: RARITY_COLOR[card.rarity] },
-                  !affordable && styles.cardDisabled,
-                ]}
+                style={[styles.card, { borderColor: RARITY_COLOR[card.rarity] }, !affordable && styles.cardDisabled]}
               >
                 <View style={[styles.apBadge, { backgroundColor: RARITY_COLOR[card.rarity] }]}>
                   <Text style={styles.apBadgeText}>{card.apCost}</Text>
@@ -227,19 +211,7 @@ export default function BattleScreen() {
   );
 }
 
-function nextEnemy_roleOf(idx: number): string {
-  return ENEMIES[FOREST_LEVEL_WAVE[idx]].role;
-}
-
-function CombatantView({
-  c,
-  role,
-  align,
-}: {
-  c: Combatant;
-  role: string;
-  align: 'left' | 'right';
-}) {
+function CombatantView({ c, role, align }: { c: Combatant; role: string; align: 'left' | 'right' }) {
   return (
     <View style={[styles.combatant, align === 'right' && { alignItems: 'flex-end' }]}>
       <Text style={styles.roleTag}>{role}</Text>
@@ -263,10 +235,7 @@ function CombatantView({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0b3d24' },
-  top: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12,
-  },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   exit: { color: C.WHITE, fontWeight: '700', fontSize: 14 },
   levelTag: { color: '#a7f3d0', fontWeight: '800', fontSize: 14 },
   wave: { color: C.WHITE, fontWeight: '800', fontSize: 14 },
@@ -280,9 +249,7 @@ const styles = StyleSheet.create({
   hpText: { color: '#d1fae5', fontSize: 12, fontWeight: '700', marginTop: 4 },
   statusRow: { flexDirection: 'row', gap: 6, marginTop: 6, flexWrap: 'wrap' },
   statusChip: { color: C.WHITE, fontSize: 12, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
-  log: {
-    maxHeight: 96, backgroundColor: 'rgba(0,0,0,0.25)', marginHorizontal: 16, borderRadius: 10,
-  },
+  log: { maxHeight: 96, backgroundColor: 'rgba(0,0,0,0.25)', marginHorizontal: 16, borderRadius: 10 },
   logLine: { color: '#e5e7eb', fontSize: 13, lineHeight: 19 },
   handBar: { backgroundColor: '#062c1a', padding: 12, paddingBottom: 18 },
   apRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
@@ -292,20 +259,14 @@ const styles = StyleSheet.create({
   endBtn: { backgroundColor: C.AM, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 },
   endBtnText: { color: C.WHITE, fontWeight: '800', fontSize: 13 },
   hand: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
-  card: {
-    width: 130, height: 150, backgroundColor: C.WHITE, borderRadius: 12, borderWidth: 2,
-    padding: 10, alignItems: 'center',
-  },
+  card: { width: 130, height: 150, backgroundColor: C.WHITE, borderRadius: 12, borderWidth: 2, padding: 10, alignItems: 'center' },
   cardDisabled: { opacity: 0.4 },
   apBadge: { position: 'absolute', top: 6, left: 6, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   apBadgeText: { color: C.WHITE, fontWeight: '900', fontSize: 12 },
   cardEmoji: { fontSize: 34, marginTop: 6 },
   cardName: { fontWeight: '900', fontSize: 14, color: C.TX, marginTop: 2 },
   cardDesc: { fontSize: 10, color: C.SM, textAlign: 'center', marginTop: 2 },
-  overlay: {
-    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.7)', alignItems: 'center', justifyContent: 'center',
-  },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.7)', alignItems: 'center', justifyContent: 'center' },
   overlayEmoji: { fontSize: 90 },
   overlayTitle: { color: C.WHITE, fontSize: 34, fontWeight: '900', marginVertical: 12 },
   overlayBtn: { backgroundColor: C.G, borderRadius: 999, paddingVertical: 14, paddingHorizontal: 30 },
