@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Pet Evolution",
+    "slug": "pet-evolution",
+    "version": "0.1.0",
+    "orientation": "landscape",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#052e16",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "requireFullScreen": true,
+      "bundleIdentifier": "com.petevolution.game"
+    },
+    "android": {
+      "package": "com.petevolution.game"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
