@@ -49,16 +49,27 @@ App.tsx             # root + router
 
 ---
 
-## Test it on your iPad (no Mac needed)
+> **Built for Expo SDK 54** — matches the App Store version of Expo Go (which
+> only runs one SDK at a time). If your Expo Go shows a different "Supported SDK"
+> number, the project must be bumped to match or it loads a blank screen.
 
-1. Install **Node.js 18+** on your computer.
-2. In this folder: `npm install`
+## Option A — iPad only, no computer (Expo Snack)
+
+1. Install **Expo Go** (SDK 54) from the App Store on the iPad.
+2. In Safari go to **snack.expo.dev** → tap **aA** → **Request Desktop Website**.
+3. Project panel **⋯** → **Import git repository**, paste:
+   `https://github.com/camnels925-ai/pet-evolution/tree/claude/pet-evolution-gdd-y3iiwo`
+4. Set the SDK selector to **54**, then preview on **My Device** (opens in Expo Go)
+   or the **Web** tab (2D only — the 3D pet falls back to an emoji on web).
+
+## Option B — with a computer
+
+1. Install **Node.js 18+**.
+2. `npm install`
 3. `npx expo start`
-4. On the iPad, install **Expo Go** from the App Store, open the Camera, and scan
-   the QR code shown in the terminal. The app loads live — edits hot-reload.
+4. Install **Expo Go** on the iPad, scan the QR code. Live hot-reload.
 
-(You can also press `w` to preview in a web browser, or `i` for the iOS simulator
-if you're on a Mac with Xcode.)
+(Press `w` for a web preview, or `i` for the iOS simulator on a Mac with Xcode.)
 
 ---
 
