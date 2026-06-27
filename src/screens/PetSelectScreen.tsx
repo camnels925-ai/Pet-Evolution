@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Bar, Btn } from '../components/ui';
+import { Pet3D } from '../components/Pet3D';
 import { CARDS } from '../data/cards';
 import { useGame } from '../state/GameContext';
 import { effectiveStats } from '../types';
@@ -44,7 +45,7 @@ export default function PetSelectScreen() {
         </ScrollView>
 
         <ScrollView style={styles.detail} contentContainerStyle={{ paddingBottom: 24 }}>
-          <Text style={styles.detailHero}>{selectedPet.emoji}</Text>
+          <Pet3D id={selectedPet.id} type={selectedPet.type} emoji={selectedPet.emoji} height={220} />
           <Text style={styles.detailName}>{selectedPet.name}</Text>
           <Text style={styles.detailType}>{selectedPet.type} pet</Text>
 

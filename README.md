@@ -15,14 +15,24 @@ today and (b) shipped to the App Store later from the same codebase.
 | Area | Screen | What works |
 |------|--------|-----------|
 | Onboarding | `OnboardingScreen` | 5-slide swipeable tutorial teaching cards & AP |
-| Menus / meta | `MainMenuScreen`, `PetSelectScreen` | Adventure hub, pet collection, stats, 5-card loadouts |
-| Touch combat | `BattleScreen` | Tap-to-play 5-card hand, AP economy, enemy AI, statuses, wave → mini-boss → boss → portal |
+| Menus / meta | `MainMenuScreen`, `PetSelectScreen` | Adventure hub, 50-pet collection, stats, 5-card loadouts |
+| **Real 3D** | `Pet3D` / `PetStage` | Live Three.js isometric pet model (procedural placeholder), with 2D fallback |
+| World map | `LevelMapScreen` | 100 levels across 6 biome tiers, unlock gating |
+| Touch combat | `BattleScreen` | Tap-to-play 5-card hand, AP economy, enemy AI, statuses, seeded per-level waves → mini-boss → boss → portal |
 | Isometric explore | `ExploreScreen` | Seeded maze, tap/d-pad movement, random encounters, eggs, garden, portal |
 | Crafting | `CraftingScreen` | Craft armor / food / AP items from ingredients |
-| Rewards | `PortalRewardScreen` | Mission summary + pick-an-upgrade flow |
+| Rewards | `PortalRewardScreen` | Level-aware mission summary + persistent pick-an-upgrade flow |
 
 The game logic is **pure and engine-agnostic** (`src/engine/`, `src/types.ts`) so
-it carries straight into the shipped game regardless of the final renderer.
+it carries straight into the shipped game. Content lives in `src/data/`
+(50 pets, 23 cards, recipes) and `src/engine/levels.ts` (6 tiers, 100 levels).
+
+### 3D rendering
+`src/components/PetStage.tsx` renders a live Three.js scene via `expo-gl`
+(bundled in Expo Go — no custom build needed). It's a procedural low-poly pet on
+an isometric camera; dropping in the real GLTF models later only touches that file.
+`Pet3D` wraps it in an error boundary + lazy chunk, so any GL failure on a device
+falls back to the 2D emoji instead of breaking the screen.
 
 ```
 src/
@@ -70,12 +80,14 @@ landscape orientation.
 
 - [x] Save/load with AsyncStorage (progress + upgrades persist between sessions)
 - [x] Persistent pet upgrades from portal rewards
-- [ ] Real isometric 3D rendering via a free web engine (Three.js / Babylon.js, both MIT)
-- [ ] Replace emoji with the 50 realistic 3D pet models
-- [ ] Full card library + balancing pass
-- [ ] 100-level tier generator wired to `engine/` difficulty curves
-- [ ] World/level-select map with biome tiers
+- [x] Real isometric 3D rendering (Three.js via `expo-gl`, free/MIT)
+- [x] 50-pet roster + expanded card library
+- [x] 100-level world map across 6 biome tiers with difficulty scaling
+- [ ] Replace the procedural placeholder with 50 realistic GLTF pet models
+- [ ] Balancing pass on cards/enemies; status-effect buff stacking polish
+- [ ] Move the whole game world to 3D (currently 3D is the pet viewer; battle/explore are 2D)
 - [ ] Audio, VFX, and polish
+- [ ] App Store: icon, splash, EAS build + submit (needs Apple Developer account)
 
 ### Rendering plan
 This prototype is intentionally renderer-light so it runs in Expo Go today. When we
